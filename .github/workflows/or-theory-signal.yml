@@ -1,0 +1,28 @@
+name: OR Theory signal-only session
+
+on:
+  schedule:
+    # 09:10 Asia/Kolkata (03:40 UTC), five minutes before the 09:15 open.
+    - cron: '40 3 * * 1-5'
+
+permissions:
+  contents: read
+
+jobs:
+  signal-session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run signal-only session
+        env:
+          KOTAK_ACCESS_TOKEN: ${{ secrets.KOTAK_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          if [ -z "${KOTAK_ACCESS_TOKEN:-}" ]; then
+            echo "::error::Repository secret KOTAK_TOKEN is missing or empty."
+            exit 1
+          fi
+          python3 -u orb_algo.py
