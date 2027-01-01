@@ -1,0 +1,15 @@
+{
+  "lot": 65,
+  "strike_premium_target": 100.0,
+  "hedge_premium_target": 10.0,
+  "stop_rupees": 900.0,
+  "target_r": 1.5,
+  "delta": 0.35,
+  "product": "MIS",
+  "order_type": "L",
+  "slippage": 0.5,
+  "poll_seconds": 20,
+  "chain_count": 80,
+  "stale_minutes": 6,
+  "log_dir": "~/.orb_algo"
+}

@@ -1,0 +1,13 @@
+# Local credentials and private broker session
+.env
+*.env
+token.txt
+**/token.txt
+session.json
+**/session.json
+
+# Runtime state and logs
+state-*.json
+**/state-*.json
+*.log
+logs/
