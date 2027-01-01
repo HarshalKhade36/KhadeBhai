@@ -1,0 +1,15 @@
+{
+  "watchlist": [
+    "RELIANCE",
+    "SBIN",
+    "BSE",
+    "LAURUSLABS",
+    "HAL",
+    "DIXON",
+    "INFY",
+    "BHARTIARTL",
+    "MARUTI",
+    "TITAN"
+  ],
+  "notes": "Permanent default watchlist for the cash stock version. Ranked by average NSE option turnover over 10-31 Dec 2026, one name per sector. This list is the baseline: the /add command may extend it at runtime but must never replace or reorder it."
+}
