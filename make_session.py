@@ -97,7 +97,7 @@ def main():
     if not token:
         raise SystemExit("No token, stopping.")
 
-    mobile = input("Registered mobile with the country code, like +919999996708: ").strip()
+    mobile = input("Registered mobile with the country code, like +91-XXXXXXXXXX: ").strip()
     ucc = input("UCC / client code: ").strip()
     totp = input("6-digit TOTP right now: ").strip()
     if not (mobile and ucc and totp):

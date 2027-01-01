@@ -2,7 +2,7 @@
 """
 Nifty 50 Opening Range Theory - algo.
 
-The rule (Harshal's, final version):
+The rule (final version):
   * Nifty 50, 5-minute candles, IST.
   * Opening range 09:15-09:30. Mark the high and the low.
   * Sweep of the high: the first candle that trades above the range high is the
