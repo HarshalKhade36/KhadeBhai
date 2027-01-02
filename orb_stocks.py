@@ -13,8 +13,9 @@ The rule
     long at the touch of the sweep candle's high, stop at the lowest low of the
     leg.
   * Continuation. Break the range high, retest it, entry on the first close
-    above the retest candle's high, long, stop at the opening range low. Mirror
-    below the range low: short, stop at the range high.
+    above the retest candle's high, long, stop at the lowest low of the retest
+    swing, meaning from the retest candle through the entry bar. Mirror below
+    the range low: short, stop at the highest high of the retest swing.
   * Whichever of the two triggers first takes the day.
   * Target is 1.5x the stop distance, measured in points from entry.
   * Everything is per single share. No lot, no position sizing, no rupee risk.
@@ -99,7 +100,12 @@ def find_setup(bars):
                 else:
                     stop = min(x["l"] for x in bars[si:j + 1])
             else:
-                stop = orl if side == "up" else orh
+                # continuation stop: the extreme of the retest swing, from the
+                # retest candle through the entry bar (not the range edge)
+                if side == "up":
+                    stop = min(x["l"] for x in bars[retest[0]:j + 1])
+                else:
+                    stop = max(x["h"] for x in bars[retest[0]:j + 1])
             risk = abs(stop - pick["entry"])
             if risk <= 0:
                 return None

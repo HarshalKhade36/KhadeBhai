@@ -15,8 +15,9 @@ The Nifty version in `orb_algo.py` is untouched and keeps its own rules.
   above the range through to the entry bar. Mirror for a low sweep: long at the
   touch of the sweep candle's high, stop at the lowest low of the leg.
 * **Continuation.** Break the range high, retest it, entry on the first close
-  above the retest candle's high, long, stop at the opening range low. Mirror
-  below the range low: short, stop at the range high.
+  above the retest candle's high, long, stop at the lowest low of the retest
+  swing. Mirror below the range low: short, stop at the highest high of the
+  retest swing.
 * Whichever of the two triggers first takes the day.
 * Target is 1.5x the stop distance, measured in points from entry.
 * Everything per single share. No lot, no sizing, no rupee risk.
@@ -38,67 +39,96 @@ bars are dropped).
 
 ## What it found
 
+Run on the rule as it stands after the 2 January change: fade stop at the
+extreme of the sweep swing, continuation stop at the extreme of the retest
+swing.
+
 | Entry | Trades | Target first | Expectancy | Net after costs |
 |---|---|---|---|---|
 | Fade, conservative | 334 | 36.2% | +0.038 R | -0.124 R |
 | Fade, optimistic | 334 | 38.3% | +0.091 R | -0.072 R |
-| Continuation, both | 183 | 7.7% | -0.010 R | -0.057 R |
-| Both entries, conservative | 517 | 26.1% | +0.021 R | -0.100 R |
-| Both entries, optimistic | 517 | 27.5% | +0.055 R | -0.067 R |
+| Continuation, conservative | 183 | 30.1% | -0.140 R | -0.298 R |
+| Continuation, optimistic | 183 | 32.2% | -0.083 R | -0.241 R |
+| Both, conservative | 517 | 34.0% | -0.025 R | -0.186 R |
+| Both, optimistic | 517 | 36.2% | +0.029 R | -0.132 R |
 
 Costs assume a 0.06% round trip on turnover: 0.025% STT on the sell, 0.003%
 stamp on the buy, exchange and GST, plus discount brokerage.
 
-The headline: **around break-even before costs, negative after them.** At 1.5
-reward to 1 risk the target has to come first about 40% of the time to break
-even. The fade manages 36% to 38%.
+The headline: **around break-even at best before costs, negative after them.**
+At 1.5 reward to 1 risk the target has to come first about 40% of the time to
+break even. The fade manages 36% to 38%, the continuation 30% to 32%.
 
-The result is not statistically distinguishable from zero. 517 trades, mean
-+0.021 R, standard deviation 1.04, standard error 0.046, so t = 0.46. Three
-months cannot settle this either way, in the same way two live Nifty sessions
-could not.
+## What the 2 January stop change did
 
-## Two things the numbers say clearly
+The continuation stop moved from the far end of the opening range to the
+extreme of the retest swing. Same 183 trades, same entries, only the stop moved.
 
-**The continuation is structurally mismatched.** Its stop is the far side of the
-opening range, so average risk is 1.51% of price against 0.51% for the fade. The
-target then sits 2.3% away, and it is reached 7.7% of the time. 128 of 183
-continuation trades just drift to the 15:00 flat. It is not a bad idea, it is a
-1.5x target on a stop that is three times wider than the fade's.
+| Continuation | Target first | Stops | Time exits | Avg risk | Expectancy | Net |
+|---|---|---|---|---|---|---|
+| Range-edge stop | 7.7% | 41 | 128 | 1.51% | -0.010 R | -0.057 R |
+| Retest-swing stop | 30.1-32.2% | 105-110 | 18-19 | 0.50% | -0.083 to -0.140 R | -0.241 to -0.298 R |
 
-**Costs are a much bigger share of R than on Nifty.** The median fade stop is
-0.43% of the share price. A 0.06% round trip is therefore about 0.14 R per trade,
-against roughly 0.16 R on the Nifty premium version, but with a stop that is hit
-far more often by ordinary noise. On the fade the whole gross edge is +0.04 to
-+0.09 R, so costs take all of it.
+Three things happened at once.
 
-## By name, conservative reading, net of costs
+The target-first rate tripled, 7.7% to 31%, which is what a tighter stop should
+do. The 128 trades that used to drift to the 15:00 flat without ever resolving
+are gone: only 18 do now. Structurally the new rule is the better one, it
+actually trades.
 
-| Name | Trades | Net R |
-|---|---|---|
-| BSE | 54 | +0.162 |
-| RELIANCE | 53 | +0.125 |
-| SBIN | 54 | +0.087 |
-| BHARTIARTL | 52 | +0.048 |
-| INFY | 53 | -0.135 |
-| DIXON | 46 | -0.188 |
-| MARUTI | 55 | -0.196 |
-| HAL | 50 | -0.200 |
-| LAURUSLABS | 53 | -0.377 |
-| TITAN | 47 | -0.379 |
+But the average risk fell from 1.51% of price to 0.50%, so every R is worth a
+third as much. A 0.06% round trip, which was 0.04 R on the old stop, is 0.12 R
+on the new one. Costs tripled as a share of the trade.
 
-Four up, six down, with a spread wide enough to be noise rather than signal.
-Picking the winners after the fact would be exactly the mistake this table
-exists to prevent.
+And the stop now gets hit on ordinary noise: 110 stops against 41. A 31% hit
+rate at 1.5:1 does not cover a 40% break-even, so expectancy got worse, not
+better: -0.010 R to -0.14 R before costs.
+
+By name the change is mixed rather than uniformly bad: BSE +0.255 to +0.265,
+DIXON -0.016 to +0.098, LAURUSLABS +0.111 to +0.110, against SBIN +0.089 to
+-0.365, RELIANCE -0.035 to -0.340 and HAL -0.081 to -0.238.
+
+The honest read: the change fixed the structural fault and made the economics
+worse. A stop that tight needs either a bigger target than 1.5x or a cost
+structure that does not eat a fifth of the risk.
+
+## The statistical caveat
+
+The result is not distinguishable from zero. 517 trades, mean +0.029 R on the
+optimistic reading, standard deviation near 1.0, standard error about 0.045, so
+t well under 1. Three months of data cannot settle this either way, in the same
+way two live Nifty sessions could not.
+
+## By name, both entries, conservative reading, net of costs
+
+| Name | Trades | Target first | Net R |
+|---|---|---|---|
+| BSE | 54 | 43% | +0.075 |
+| SBIN | 54 | 41% | -0.050 |
+| RELIANCE | 53 | 42% | -0.067 |
+| BHARTIARTL | 52 | 38% | -0.084 |
+| MARUTI | 55 | 35% | -0.198 |
+| DIXON | 46 | 28% | -0.232 |
+| INFY | 53 | 36% | -0.239 |
+| HAL | 50 | 28% | -0.278 |
+| LAURUSLABS | 53 | 25% | -0.395 |
+| TITAN | 47 | 23% | -0.433 |
+
+One up, nine down. Under the older range-edge stop it was four up and six down,
+so the change did not just lower the average, it made the result more uniformly
+negative across the book. With this few trades that spread is still noise, but
+the sign is consistent, and picking BSE after the fact would be exactly the
+mistake this table exists to prevent.
 
 ## What would change the answer
 
 * A longer stock intraday history. Three months is a smoke test. Yahoo caps
   intraday history; a paid or broker data feed (Fyers, Dhan, Upstox) is the
   route to years, the same conclusion the Nifty premium test reached.
-* A target that fits the stop. 1.5x on a range-width stop is unreachable in a
-  day; either a tighter stop or a 1x target on the continuation would be a
-  different, testable rule.
+* A target that fits the stop. On the retest-swing stop, 1.5x needs a 0.75%
+  move from entry and lands 31% of the time against the 40% break-even. Either a
+  target nearer 1x, or a stop placed outside the noise rather than at the swing,
+  would be a different and testable rule.
 * A cost model with his actual brokerage rather than a flat 0.06%.
 
 ## The watchlist
